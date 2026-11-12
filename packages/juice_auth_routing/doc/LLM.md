@@ -6,7 +6,7 @@ requires:
   juice: ">=2.1.0"
   juice_auth: ">=0.4.0"
   juice_routing: ">=2.1.0"
-updated: 2026-11-10
+updated: 2026-11-11
 ---
 
 # juice_auth_routing — AI card

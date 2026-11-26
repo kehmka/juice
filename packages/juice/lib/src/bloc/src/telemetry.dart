@@ -102,8 +102,9 @@ enum JuiceTelemetryKind {
   /// A bloc's `close()` started (`bindingCount` bindings to cancel).
   blocCloseStarted('bloc_lifecycle', 'Bloc closing', action: 'close'),
 
-  /// `BlocScope.register` registered a new type (a repeat registration
-  /// records nothing).
+  /// `BlocScope.register` registered a type. `reason` is set when it
+  /// replaced an earlier registration that had no live instance (a second
+  /// registration while an instance is live throws, and records nothing).
   blocRegistered('bloc_lifecycle', 'Bloc registered', action: 'register'),
 
   /// The scope ran a factory.

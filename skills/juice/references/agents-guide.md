@@ -145,6 +145,12 @@ final foo = BlocScope.get<FooBloc>();    // imperative access outside a widget
 // lifecycles: BlocLifecycle.permanent | feature | leased (use BlocScope.lease for leased)
 ```
 
+A registration outlives the instance it creates. Registering the same bloc
+again REPLACES the factory while no instance is live (none created yet,
+ended, or closed), and throws `StateError` while one is live or with a
+different lifecycle: a factory is never dropped silently. In tests,
+`await BlocScope.reset()` between tests clears every registration.
+
 A widget's bloc subscription is kept across parent rebuilds (keyed on the
 bloc instances); its groups and `onStateChange` are read from the CURRENT
 widget on every emission.

@@ -261,17 +261,31 @@ void main() {
     });
 
     group('Registration Validation', () {
-      test('Duplicate registration with same lifecycle is idempotent', () {
+      // Was 'Duplicate registration with same lifecycle is idempotent': the
+      // second factory was dropped without a word (ISSUES #28). The cases
+      // are in reregistration_test.dart.
+      test(
+          'Duplicate registration with same lifecycle replaces the factory '
+          'while no instance is live, and throws while one is', () {
         BlocScope.register<TestBloc>(
           () => TestBloc(initialState: TestState(value: 0)),
           lifecycle: BlocLifecycle.permanent,
         );
 
-        // Should not throw
         BlocScope.register<TestBloc>(
-          () => TestBloc(initialState: TestState(value: 0)),
+          () => TestBloc(initialState: TestState(value: 7)),
           lifecycle: BlocLifecycle.permanent,
         );
+        expect(BlocScope.get<TestBloc>().state.value, 7);
+
+        expect(
+          () => BlocScope.register<TestBloc>(
+            () => TestBloc(initialState: TestState(value: 9)),
+            lifecycle: BlocLifecycle.permanent,
+          ),
+          throwsStateError,
+        );
+        expect(BlocScope.get<TestBloc>().state.value, 7);
       });
 
       test('Duplicate registration with different lifecycle throws', () {

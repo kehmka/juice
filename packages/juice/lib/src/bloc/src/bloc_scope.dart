@@ -88,8 +88,18 @@ class BlocScope {
   /// [lifecycle] determines when the bloc is disposed.
   /// [scope] optional scope key for multiple instances of same type.
   ///
-  /// Throws [StateError] if the same BlocId is already registered
-  /// with a different lifecycle.
+  /// ## Registering the same bloc again
+  ///
+  /// A registration outlives the instance it creates, so the same BlocId
+  /// can be registered again later. No factory is ever discarded silently:
+  ///
+  /// - While **no instance is live** (none was created yet, it was ended, or
+  ///   it was closed), the new registration REPLACES the earlier one: its
+  ///   factory is the one the next [get] or [lease] runs.
+  /// - While an instance **is live** (created and not closed, or still
+  ///   closing), it throws [StateError]: the new factory could not take
+  ///   effect. End the bloc first ([end]), or register it once.
+  /// - With a **different lifecycle** it always throws [StateError].
   static void register<T extends JuiceBloc<BlocState>>(
     T Function() factory, {
     BlocLifecycle lifecycle = BlocLifecycle.permanent,
@@ -97,17 +107,39 @@ class BlocScope {
   }) {
     final id = BlocId(T, scope ?? BlocId.globalScope);
 
-    // Check for conflicting registration
-    if (_entries.containsKey(id)) {
-      final existing = _entries[id]!;
+    // Set when this registration replaces an earlier one (ISSUES #28: the
+    // second factory used to be dropped without a word, and its caller went
+    // on running against the first).
+    String? replaced;
+    final existing = _entries[id];
+    if (existing != null) {
       if (existing.lifecycle != lifecycle) {
         throw StateError(
           'Bloc $T (scope: $scope) already registered with '
           '${existing.lifecycle}, cannot re-register with $lifecycle',
         );
       }
-      // Same lifecycle - allow re-registration (idempotent)
-      return;
+      final held = existing.instance;
+      if (existing.constructing ||
+          existing.isClosing ||
+          (held != null && !held.isClosed)) {
+        throw StateError(
+          'Bloc $T (scope: $scope) is already registered and its instance is '
+          'live (or still closing). A second registration is refused: its '
+          'factory could not take effect and would be discarded. End the '
+          'bloc first (BlocScope.end<$T>()), or register it once. A '
+          'registration made while no instance is live replaces the earlier '
+          'one.',
+        );
+      }
+      if (held != null) {
+        // Closed with bloc.close(), not through the scope, which still held
+        // it. It is settled for leak detection here; its entry goes below.
+        LeakDetector.trackBlocClose(id);
+        replaced = 'replaced a registration whose instance had been closed';
+      } else {
+        replaced = 'replaced a registration that had no live instance';
+      }
     }
 
     // Track in FeatureScope if applicable
@@ -126,6 +158,7 @@ class BlocScope {
         bloc: typeName(T),
         lifecycle: lifecycle,
         scope: scope?.toString() ?? 'global',
+        reason: replaced,
       ));
     }
   }

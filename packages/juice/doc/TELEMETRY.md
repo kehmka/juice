@@ -163,7 +163,7 @@ adopts the caller's set, later emits merge into a new one.
 |---|---|---|---|---|
 | `eventIgnored` | `bloc_lifecycle` · `event_ignored` | warning | `bloc`, `event`, `reason` (`bloc is closed` / `bloc is closing`; for a delayed send `sendAfter: bloc is closed` / `sendAfter: bloc is closing` / `sendAfter: discarded, the bloc closed`), `key` for a delayed send that had one | `send` or `sendAfter` on a closed or closing bloc: the event is refused. Or a close found a `sendAfter` still pending: its event is discarded, never sent early |
 | `blocCloseStarted` | `bloc_lifecycle` · `close` | info | `bloc`, `bindingCount` | `close()` started; one entry per bloc |
-| `blocRegistered` | `bloc_lifecycle` · `register` | info | `bloc`, `lifecycle`, `scope` (the key, `global` when none) | `BlocScope.register` registered a new type (a repeat registration records nothing) |
+| `blocRegistered` | `bloc_lifecycle` · `register` | info | `bloc`, `lifecycle`, `scope` (the key, `global` when none) | `BlocScope.register` registered a type. `reason` is set when it replaced an earlier registration that had no live instance (a second registration while an instance is live throws and records nothing) |
 | `blocCreated` | `bloc_lifecycle` · `create` | info | `bloc`, `lifecycle` | the scope ran a factory |
 | `leaseAcquired` | `bloc_lifecycle` · `lease_acquire` | info | `bloc`, `leaseCount` | a lease was taken |
 | `leaseReleased` | `bloc_lifecycle` · `lease_release` | info | `bloc`, `leaseCount` | a lease was released |

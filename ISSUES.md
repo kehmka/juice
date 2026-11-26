@@ -430,17 +430,28 @@ its end, each failure is recorded, the first error reaches the caller,
 and the registry is cleared either way
 (`test/bloc/lifecycle_hardening_test.dart`).
 
-### 28. `BlocScope.register` discards a second registration silently
+### 28. ~~`BlocScope.register` discards a second registration silently~~ FIXED on main 2026-11-25 (not yet in a release)
 
 **File:** `packages/juice/lib/src/bloc/src/bloc_scope.dart`
 
-A second `register<T>` with the same lifecycle returns without a word and
-drops the new factory ("idempotent"). A test that registers its own bloc
-after an earlier test registered one keeps running against the first —
-Amoli's suite carries a `BlocScope.reset()` with a comment saying so. A
-different lifecycle does throw. Under the house rule a discarded factory
-is a silent fallback: it should be loud, or there should be an explicit
-`override` for tests (ROADMAP, "Not in this wave" item 2).
+A second `register<T>` with the same lifecycle returned without a word and
+dropped the new factory ("idempotent"). A test that registered its own
+bloc after an earlier test registered one kept running against the first —
+Amoli's suite carries a `BlocScope.reset()` with a comment saying so.
+
+**Ruling (Kevin, 2026-11-25):** a registration outlives its instance and
+there is no unregister, so "always throw" would have forced an
+`isRegistered` guard that reuses the FIRST factory. Instead: while no
+instance is live (none created, ended, or closed) the new registration
+REPLACES the earlier one; while one is live, or still closing, it throws
+`StateError`. A different lifecycle throws as before. A replacement is
+recorded (`blocRegistered` with a `reason`). `test/bloc/reregistration_test.dart`.
+
+**A behaviour change for a release note:** a second registration while an
+instance is live used to be a no-op and now throws. In juice, the family
+and the examples only the one test that pinned the old behaviour was
+affected. Amoli's app registers once; its tests were not run against it.
+A test `override` (ROADMAP, "Not in this wave" item 2) is still not built.
 
 ### 29. ~~`AuthBlocAuthGuard` treats a session still being restored as signed out~~ FIXED in juice_auth_routing 0.3.0 (published 2026-11-12) and 0.2.1 (published 2026-11-25)
 
@@ -622,9 +633,9 @@ waits one preview bound per pick.
 | Tests | 4 | All Fixed (#15-18) |
 | Docs | 3 | Open (#19-21) |
 | Family debt | 2 | Resolved (#22, #23) |
-| November 2026 review and the 2.1 wave | 12 | 5 Fixed (#24-27, #29; #26's cause open), 7 Open (#28, #30-35) |
+| November 2026 review and the 2.1 wave | 12 | 6 Fixed (#24-29; #26's cause open), 6 Open (#30-35) |
 | The review before publishing | 6 | 5 Fixed (#36-40; #36's follow-up deferred to P4 stage two), 1 Partly fixed (#41: two of three; the third deferred under R7) |
-| **Total** | **41** | **30 Fixed or resolved, 11 Open** |
+| **Total** | **41** | **31 Fixed or resolved, 10 Open** |
 
 ---
 
@@ -640,4 +651,4 @@ waits one preview bound per pick.
 8. ~~**Card mechanism:** #23 — card-version-equals-pubspec check as a melos script + publish-gate step (cards themselves refreshed 2026-09-15)~~ DONE 2026-09-16
 9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ DONE: built 2026-11-10, published 2026-11-12
 10. ~~**Before or with the 2.1 publish:** #29 — decide what `AuthBlocAuthGuard` does while the session is unknown, now that the initial path is guarded~~ DONE 2026-11-10: the guards wait for the answer
-11. **Next:** ~~#27~~ (done 2026-11-25) and #28 (awaits a ruling on what a second registration does), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)
+11. **Next:** ~~#27 and #28~~ (done 2026-11-25, not yet in a release), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)

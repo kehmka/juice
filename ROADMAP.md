@@ -516,8 +516,10 @@ what the suites had not; each finding was reproduced before it was fixed
    built, and it covered every debounce, backoff and delay the family and
    Amoli had. It does not express a throttle: juice_llm's is still a
    `Timer`.
-2. Composition: `whenReady` (item L), a test `override`, a loud error on
-   a silent re-register (ISSUES #28), dependency-ordered teardown.
+2. Composition: `whenReady` (item L), a test `override`,
+   dependency-ordered teardown. (The silent re-register, ISSUES #28, is
+   fixed on main since 2026-11-25: replaced while no instance is live,
+   refused while one is.)
 3. A configured-bloc base for init-once-with-config and memoised close,
    which the family's blocs each implement by hand.
 4. The family's own tests onto `juiceFlowTest` and the cards with them

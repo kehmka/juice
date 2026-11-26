@@ -369,7 +369,7 @@ would want one style first.
 
 ## Found in the November 2026 review and the 2.1 wave
 
-### 24. ~~Six defects in published packages~~ FIXED in the 2.1 wave (unpublished as of 2026-11-10)
+### 24. ~~Six defects in published packages~~ FIXED in the 2.1 wave (published 2026-11-12)
 
 Each was confirmed by reading the code, pinned by tests, and fixed in one
 commit.
@@ -440,7 +440,7 @@ different lifecycle does throw. Under the house rule a discarded factory
 is a silent fallback: it should be loud, or there should be an explicit
 `override` for tests (ROADMAP, "Not in this wave" item 2).
 
-### 29. ~~`AuthBlocAuthGuard` treats a session still being restored as signed out~~ FIXED in juice_auth_routing 0.3.0 (unpublished as of 2026-11-10)
+### 29. ~~`AuthBlocAuthGuard` treats a session still being restored as signed out~~ FIXED in juice_auth_routing 0.3.0 (published 2026-11-12) and 0.2.1 (published 2026-11-25)
 
 **File:** `packages/juice_auth_routing/lib/src/auth_bloc_auth_guard.dart`
 
@@ -528,7 +528,7 @@ and never read in three packages.
 Five independent reviewers read the 2.1 branch and the Amoli port before
 anything was published. Each defect below was reproduced first.
 
-### 36. ~~Per-send state kept per event instance~~ FIXED in juice 2.1.0 (unpublished)
+### 36. ~~Per-send state kept per event instance~~ FIXED in juice 2.1.0
 
 The framework keeps a send's facts OFF the event, in Expandos keyed on the
 instance. Two outlived the send: an instance that once JOINED a
@@ -636,6 +636,6 @@ waits one preview bound per pick.
 6. **Finally:** Address documentation gaps (#19-21)
 7. ~~**Family sweep:** #22 — concurrency modes + `juice: ^1.6.0` across the 2 remaining packages that predate 1.5.0, then the two constraint-only auth glue packages~~ DONE 2026-09-15
 8. ~~**Card mechanism:** #23 — card-version-equals-pubspec check as a melos script + publish-gate step (cards themselves refreshed 2026-09-15)~~ DONE 2026-09-16
-9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ BUILT 2026-11-10, unpublished
+9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ DONE: built 2026-11-10, published 2026-11-12
 10. ~~**Before or with the 2.1 publish:** #29 — decide what `AuthBlocAuthGuard` does while the session is unknown, now that the initial path is guarded~~ DONE 2026-11-10: the guards wait for the answer
 11. **Next:** #27 and #28 (one file, both loud-failure fixes), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)

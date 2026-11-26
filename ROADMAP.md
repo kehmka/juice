@@ -389,7 +389,7 @@ flows; require fixing only if an app hits them):
   between the executor await and the durable delete; add a post-await
   `isClosing` guard when hardening.
 
-## The 2.1 wave — bloc to bloc (built 2026-11-10, unpublished)
+## The 2.1 wave — bloc to bloc (built 2026-11-10, published 2026-11-12)
 
 A review of the framework in November 2026 found that Juice's guarantees
 stopped at the bloc boundary: inside one bloc an event is owned, ordered,
@@ -474,16 +474,17 @@ five more are republished on `^2.0.0` (network, routing, power, storage,
 observability); the remaining ten published packages are untouched and are
 not republished.
 
-**Before the first publish** (pub.dev is permanent; each on Kevin's
-word): the branch pushed and CI green on the pinned 3.47.5 toolchain
-with the lint gate; Amoli clean on the 17; the clock-pinned phone
-benchmark for 2.1.0; the DevTools extension bundle rebuilt; the hygiene
-gate per package. Order, each level after the previous is indexed:
-juice; then storage, routing, observability, connectivity, forms,
-paging, permissions, power, realtime; then auth, network, sync; then
-auth_network and auth_routing 0.3.0, and auth_routing 0.2.1 from its
-`juice_auth_routing-0.2.x` branch (cut from the 0.2.0 tag). Tag
-`<pkg>-v<ver>` as it goes.
+**Published 2026-11-12** (PR #5, CI green on the pinned 3.47.5
+toolchain with the lint gate; the DevTools extension bundle rebuilt on
+3.47.5; a dry run per package). Fifteen packages, each level after the
+previous was indexed: juice; then storage, routing, observability,
+connectivity, forms, paging, permissions, power, realtime; then auth,
+network, sync; then auth_network and auth_routing 0.3.0. auth_routing
+**0.2.1** followed on 2026-11-25 from its `juice_auth_routing-0.2.x`
+branch (cut from the 0.2.0 tag): for those thirteen days an app on
+auth_routing 0.2.0 resolved routing 2.1.0 and had the cold-start bug of
+ISSUES #29. Every release is tagged `<pkg>-v<ver>`. Still not taken: the
+clock-pinned phone benchmark for 2.1.0 (`benchmarks/RESULTS.md` §18).
 
 **The review before publishing (2026-11-11).** Five independent reviewers
 — core, the test harness, the family, the Amoli port, the docs — found
@@ -643,7 +644,7 @@ built before its ruling. Items are ordered by dependency, not priority.
 
 ### 1.10.0 first — non-breaking
 
-**A · Telemetry cost follows the consumer.  ✅ BUILT 2026-09-29, unpublished** (juice 1.10.0 `LevelAwareJuiceLogger`; observability 0.5.1 listener gate; release gate met — unconfigured send 1.82 µs = knob-on 1.82 µs, RESULTS §13). As specified: today the framework builds
+**A · Telemetry cost follows the consumer.  ✅ BUILT 2026-09-29, published** (juice 1.10.0 `LevelAwareJuiceLogger`; observability 0.5.1 listener gate; release gate met — unconfigured send 1.82 µs = knob-on 1.82 µs, RESULTS §13). As specified: today the framework builds
 every span pair and emission entry unless the global
 `JuiceLoggerConfig.minLevel` says otherwise — and the default logger's
 own filter (`logger`'s `DevelopmentFilter`: an `assert`, so it logs
@@ -1087,7 +1088,7 @@ publish. Do this BEFORE pushing so `main` is self-consistent.
 Five on `main` (storage seam/pins, juice_lint, item 4). Safe once #1 has
 landed.
 
-### 3 · `juice_observability 0.4.0` — committed, unpublished  🟡
+### 3 · `juice_observability 0.4.0` — ✅ published since (was: committed, unpublished)
 pub.dev is at `0.3.1`; `0.4.0` is the DevTools-extension release. Publish
 runs through `tool/publish.sh` (rebuilds the extension into the archive
 via `.pubignore !build`). LIVE-VERIFIED 2026-09-15 against the

@@ -419,14 +419,16 @@ does. Until that is understood the rule is the measured one: time
 `benchmarks/lib/breakdown_main.dart` before adding a stored field to the
 entry. Not re-measured on the pinned toolchain or on the phone.
 
-### 27. `BlocScope.endAll()` leaves every registration in place when a close throws
+### 27. ~~`BlocScope.endAll()` leaves every registration in place when a close throws~~ FIXED on main 2026-11-25 (not yet in a release)
 
 **File:** `packages/juice/lib/src/bloc/src/bloc_scope.dart`
 
-`endAll` awaits `Future.wait` over the closes and clears the registry on
-the next line; a close that throws skips the clear. `reset()` had the
-same shape and was fixed in 2.1.0 (#25). `endAll` was left as it was
-because changing it was not asked for; it is the same defect.
+`endAll` awaited `Future.wait` over the closes and cleared the registry on
+the next line; a close that threw skipped the clear. `reset()` had the
+same shape and was fixed in 2.1.0 (#25). Now every close still runs to
+its end, each failure is recorded, the first error reaches the caller,
+and the registry is cleared either way
+(`test/bloc/lifecycle_hardening_test.dart`).
 
 ### 28. `BlocScope.register` discards a second registration silently
 
@@ -620,9 +622,9 @@ waits one preview bound per pick.
 | Tests | 4 | All Fixed (#15-18) |
 | Docs | 3 | Open (#19-21) |
 | Family debt | 2 | Resolved (#22, #23) |
-| November 2026 review and the 2.1 wave | 12 | 4 Fixed (#24-26, #29; #26's cause open), 8 Open (#27, #28, #30-35) |
+| November 2026 review and the 2.1 wave | 12 | 5 Fixed (#24-27, #29; #26's cause open), 7 Open (#28, #30-35) |
 | The review before publishing | 6 | 5 Fixed (#36-40; #36's follow-up deferred to P4 stage two), 1 Partly fixed (#41: two of three; the third deferred under R7) |
-| **Total** | **41** | **29 Fixed or resolved, 12 Open** |
+| **Total** | **41** | **30 Fixed or resolved, 11 Open** |
 
 ---
 
@@ -638,4 +640,4 @@ waits one preview bound per pick.
 8. ~~**Card mechanism:** #23 — card-version-equals-pubspec check as a melos script + publish-gate step (cards themselves refreshed 2026-09-15)~~ DONE 2026-09-16
 9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ DONE: built 2026-11-10, published 2026-11-12
 10. ~~**Before or with the 2.1 publish:** #29 — decide what `AuthBlocAuthGuard` does while the session is unknown, now that the initial path is guarded~~ DONE 2026-11-10: the guards wait for the answer
-11. **Next:** #27 and #28 (one file, both loud-failure fixes), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)
+11. **Next:** ~~#27~~ (done 2026-11-25) and #28 (awaits a ruling on what a second registration does), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)

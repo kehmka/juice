@@ -429,6 +429,10 @@ class BlocScope {
   /// Dispose all blocs (app shutdown).
   ///
   /// In debug mode, checks for leaked leases and un-ended feature scopes.
+  ///
+  /// Every registration is gone afterwards, even when a bloc's `close`
+  /// threw. Every close is still run to its end, each failure is recorded
+  /// (`bloc_close_error`), and the first error reaches the caller.
   static Future<void> endAll() async {
     // Check for leaks before closing
     FeatureScope.debugCheckLeaks();
@@ -473,9 +477,15 @@ class BlocScope {
         futures.add(_closeEntry(entry.key));
       }
     }
-    await Future.wait(futures);
-
-    _entries.clear();
+    try {
+      // Waits for every close, then fails with the first error.
+      await Future.wait(futures);
+    } finally {
+      // A close that threw must not leave the registry as it was: the app
+      // is shutting down, and a registration left behind would hand a later
+      // `get` a fresh instance of a bloc that was meant to be gone.
+      _entries.clear();
+    }
 
     if (JuiceLoggerConfig.logs(Level.info)) {
       JuiceLoggerConfig.logger

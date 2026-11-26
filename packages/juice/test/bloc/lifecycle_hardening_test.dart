@@ -127,6 +127,25 @@ void main() {
           reason: 'was: closingFuture stuck, get() threw "is closing" forever');
     });
 
+    test('endAll: every close still runs, every registration is gone',
+        () async {
+      BlocScope.register<_ThrowsOnClose>(() => _ThrowsOnClose());
+      BlocScope.register<_Leased>(() => _Leased());
+      BlocScope.register<_Other>(() => _Other());
+      BlocScope.get<_ThrowsOnClose>();
+      final healthy = BlocScope.get<_Leased>();
+      // _Other is registered and never created: its entry must go too.
+
+      await expectLater(BlocScope.endAll(), throwsStateError);
+
+      expect(healthy.isClosed, isTrue,
+          reason: 'one failed close must not stop the others');
+      expect(BlocScope.isRegistered<_ThrowsOnClose>(), isFalse);
+      expect(BlocScope.isRegistered<_Leased>(), isFalse);
+      expect(BlocScope.isRegistered<_Other>(), isFalse,
+          reason: 'was: the clear was skipped, every registration stayed');
+    });
+
     test('FeatureScope.end() completes (with the error) instead of hanging',
         () async {
       BlocScope.register<ScopeLifecycleBloc>(() => ScopeLifecycleBloc());

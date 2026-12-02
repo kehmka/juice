@@ -432,7 +432,8 @@ for now") and BUILT the same day, juice_storage 3.1.0. Not published.**
      keep doing so through a test-only door, `holdForTesting()`, which
      stage 3 retires.
   3. The release is 3.1.0 with a behaviour-change note, shipped with the
-     core release that carries ISSUES #27 and #28.
+     core release that carries ISSUES #27 and #28. That release is juice
+     2.2.0 (versioned 2026-12-02, not published).
 
   As built: the slot and its rules are `lib/src/storage_holder.dart`; the
   check sits in the base class of every mutation and at the top of the
@@ -446,8 +447,10 @@ for now") and BUILT the same day, juice_storage 3.1.0. Not published.**
   3399 passed, 23 failed, every one of them a refused `initialize()` in
   five test files that open a bloc and never close the last one
   (`ingest_trigger`, `review_burst`, `curiosity_large_text`, `almanac`,
-  `search`). The app builds one bloc and is not affected. Those files are
-  Amoli's to fix before it takes 3.1.0.
+  `search`). The app builds one bloc and is not affected. Those five
+  files were fixed in Amoli on 2026-12-02: each closes the bloc it opens.
+  Its suite on 3.1.0 then ran 3522 passed, 1 failed: an HDR export
+  timeout in a file that does not use storage, which passed alone twice.
 
 **Stage 2 — `initialize()` tells the truth. Proposed, not ruled.**
 

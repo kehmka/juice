@@ -1,5 +1,41 @@
 # Changelog
 
+## [2.2.0] - unreleased
+
+Two `BlocScope` paths that went wrong without a word. One of them changes
+what a second `register` does: read Changed before upgrading an app that
+registers a bloc more than once.
+
+### Changed
+- **`BlocScope.register` never drops a factory silently.** Registering a
+  bloc that is already registered (same type, scope and lifecycle) used
+  to return without a word and keep the FIRST factory: the caller went on
+  running against a bloc it had not asked for. A registration outlives
+  the instance it creates, so what happens now depends on that instance:
+  - while **no instance is live** (none created yet, ended, or closed),
+    the new registration REPLACES the earlier one: its factory is the one
+    the next `get` or `lease` runs;
+  - while an instance **is live** (created and not closed, or still
+    closing), it throws `StateError`: the new factory could not take
+    effect;
+  - with a **different lifecycle** it throws `StateError`, as before.
+
+  *Migration:* a second registration while an instance is live did
+  nothing in 2.1.0 and throws now. Register the bloc once, or end it
+  first (`BlocScope.end<T>()`). A test suite that registers in `setUp`
+  needs `await BlocScope.reset()` between tests if it does not have one.
+- **Telemetry: `blocRegistered` carries a `reason` when it replaced an
+  earlier registration**, and says whether that registration had no
+  instance or one that had been closed. A repeat registration used to
+  record nothing. `doc/TELEMETRY.md` has it.
+
+### Fixed
+- **`BlocScope.endAll()` left every registration in place when a close
+  threw.** The registry is now cleared either way. Every close still runs
+  to its end, each failure is recorded (`bloc_close_error`), and the
+  first error reaches the caller. `reset()` had the same shape and was
+  fixed in 2.1.0.
+
 ## [2.1.0] - 2026-11-10
 
 Bloc to bloc. A bloc can react to another bloc's state, wait for it, ask it

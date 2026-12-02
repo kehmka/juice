@@ -4,13 +4,16 @@ import '../adapters/adapters.dart';
 import '../storage_bloc.dart';
 import '../storage_events.dart';
 import '../storage_exceptions.dart';
+import '../storage_holder.dart';
 import '../storage_state.dart';
 import 'serialized_storage_mutation_use_case.dart';
 
 /// Use case for executing SQLite queries.
-class SqliteQueryUseCase extends BlocUseCase<StorageBloc, SqliteQueryEvent> {
+class SqliteQueryUseCase extends BlocUseCase<StorageBloc, SqliteQueryEvent>
+    with HeldStorage<SqliteQueryEvent> {
   @override
   Future<void> execute(SqliteQueryEvent event) async {
+    if (!holdsStorage(event)) return;
     try {
       final gateway = SqliteGatewayFactory.instance;
       if (gateway == null) {

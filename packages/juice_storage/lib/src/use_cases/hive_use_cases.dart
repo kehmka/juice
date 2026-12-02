@@ -5,6 +5,7 @@ import '../cache/cache_index.dart';
 import '../storage_bloc.dart';
 import '../storage_events.dart';
 import '../storage_exceptions.dart';
+import '../storage_holder.dart';
 import '../storage_state.dart';
 import 'serialized_storage_mutation_use_case.dart';
 
@@ -80,13 +81,15 @@ class HiveCloseBoxUseCase
 }
 
 /// Use case for reading from Hive with TTL check.
-class HiveReadUseCase extends BlocUseCase<StorageBloc, HiveReadEvent> {
+class HiveReadUseCase extends BlocUseCase<StorageBloc, HiveReadEvent>
+    with HeldStorage<HiveReadEvent> {
   final CacheIndex cacheIndex;
 
   HiveReadUseCase({required this.cacheIndex});
 
   @override
   Future<void> execute(HiveReadEvent event) async {
+    if (!holdsStorage(event)) return;
     try {
       final adapter = HiveAdapterFactory.get<dynamic>(event.box);
       if (adapter == null) {
@@ -281,9 +284,11 @@ class HiveDeleteUseCase
 }
 
 /// Use case for getting all keys from a Hive box.
-class HiveKeysUseCase extends BlocUseCase<StorageBloc, HiveKeysEvent> {
+class HiveKeysUseCase extends BlocUseCase<StorageBloc, HiveKeysEvent>
+    with HeldStorage<HiveKeysEvent> {
   @override
   Future<void> execute(HiveKeysEvent event) async {
+    if (!holdsStorage(event)) return;
     try {
       final adapter = HiveAdapterFactory.get<dynamic>(event.box);
       if (adapter == null) {

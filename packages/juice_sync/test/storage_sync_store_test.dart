@@ -29,8 +29,10 @@ void main() {
     await cacheIndex.init();
     // Default config: deliberately does NOT open the sync boxes (reproduces an
     // app that can't, since the meta box name is private to the store).
-    storage =
-        StorageBloc(config: const StorageConfig(), cacheIndex: cacheIndex);
+    // Not initialized, so it is made the holder by the test door: an
+    // operation on a bloc that does not hold storage is refused (3.1.0).
+    storage = StorageBloc(config: const StorageConfig(), cacheIndex: cacheIndex)
+      ..holdForTesting();
     store = StorageSyncStore(storage);
   });
 

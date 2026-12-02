@@ -623,6 +623,39 @@ waits one preview bound per pick.
   for the 2.1 wave (2026-11-11): no such ring was found in Amoli or the
   family, and the zone costs every send. It returns with stage two of P4.
 
+## Found after the 2.1 wave
+
+### 42. ~~A second `StorageBloc` in a process is silently wrong (juice_storage 3.0.1)~~ FIXED on main 2026-11-29 in 3.1.0 (not yet in a release)
+
+**Files:** `packages/juice_storage/lib/src/adapters/` (the four factories),
+`lib/src/use_cases/initialize_use_case.dart`, `lib/src/storage_bloc.dart`
+
+Every backend lives in a process-wide static slot whose `init` returns
+what is already there and ignores its arguments, and `StorageBloc.close()`
+releases none of them. Found through an Amoli test that passed on a closed
+handle; probed against 3.0.1 with real SQLite and Hive:
+
+| Case | What happens |
+|---|---|
+| A new bloc per test, the file deleted, the old bloc never closed | the gateway still reports open; the second `initialize()` returns normally with `sqlite` in error and nothing logged; every write throws "database has already been closed" |
+| A second bloc naming another database | it gets the first bloc's database, its own file is never created, its state says `ready` |
+| A bloc closed, then a new one at version 2 | the gateway outlives `close()`; `onUpgrade` never runs |
+| Two live blocs | the second's prefs prefix is ignored; after the first closes, the second's Hive read and timed write throw "Box has already been closed" |
+| A bloc never initialized | it can write to the first bloc's database |
+
+**Ruling (Kevin, 2026-11-29):** one holder that throws, for now. One bloc
+holds storage, claimed by `initialize()`; a second bloc's `initialize()`
+throws and names the holder; `close()` releases the handles; an operation
+on a bloc that is not the holder fails by name; every failed leg is logged
+(`lib/src/storage_holder.dart`, `test/storage_holder_test.dart`). A second
+bloc that is USEFUL (a second database) is stage 3 in ROADMAP,
+"juice_storage — who holds the handles".
+
+**A behaviour change for a release note:** a second `initialize()` used to
+return normally and now throws; an uninitialized bloc's operations now
+fail; `close()` closes the Hive boxes storage opened. A test suite that
+builds a bloc per test without closing the last one fails in `setUp`.
+
 ## Summary
 
 | Priority | Count | Status |
@@ -635,7 +668,8 @@ waits one preview bound per pick.
 | Family debt | 2 | Resolved (#22, #23) |
 | November 2026 review and the 2.1 wave | 12 | 6 Fixed (#24-29; #26's cause open), 6 Open (#30-35) |
 | The review before publishing | 6 | 5 Fixed (#36-40; #36's follow-up deferred to P4 stage two), 1 Partly fixed (#41: two of three; the third deferred under R7) |
-| **Total** | **41** | **31 Fixed or resolved, 10 Open** |
+| After the 2.1 wave | 1 | Fixed (#42, stage 1; not yet in a release) |
+| **Total** | **42** | **32 Fixed or resolved, 10 Open** |
 
 ---
 
@@ -651,4 +685,4 @@ waits one preview bound per pick.
 8. ~~**Card mechanism:** #23 — card-version-equals-pubspec check as a melos script + publish-gate step (cards themselves refreshed 2026-09-15)~~ DONE 2026-09-16
 9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ DONE: built 2026-11-10, published 2026-11-12
 10. ~~**Before or with the 2.1 publish:** #29 — decide what `AuthBlocAuthGuard` does while the session is unknown, now that the initial path is guarded~~ DONE 2026-11-10: the guards wait for the answer
-11. **Next:** ~~#27 and #28~~ (done 2026-11-25, not yet in a release), then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)
+11. **Next:** ~~#27, #28~~ (done 2026-11-25) and ~~#42 stage 1~~ (done 2026-11-29), none yet in a release; then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)

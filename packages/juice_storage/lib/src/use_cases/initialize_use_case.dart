@@ -7,10 +7,17 @@ import '../storage_bloc.dart';
 import '../storage_config.dart';
 import '../storage_events.dart';
 import '../storage_exceptions.dart';
+import '../storage_holder.dart';
 import '../storage_state.dart';
 import 'serialized_storage_mutation_use_case.dart';
 
 /// Use case for initializing all storage backends.
+///
+/// Initialization is what makes a bloc the holder of the process's storage
+/// (see [StorageHolder]). While another bloc holds it, open or still
+/// closing, this FAILS before any backend is touched: the event fails with
+/// a [StorageException] that names the holder, the same message is logged
+/// as an error and left in `lastError`, and `isInitialized` stays false.
 ///
 /// Runs four legs in order — Hive, SharedPreferences, SQLite, secure
 /// storage — each guarded independently: a backend that fails to initialize
@@ -24,7 +31,7 @@ import 'serialized_storage_mutation_use_case.dart';
 /// the log for `storage: hive init failed (attempt 1) — retrying once`
 /// (healed) or `storage: hive init failed after retry` (the backend stays in
 /// [BackendState.error] until initialization is sent again). All other legs
-/// are single-attempt.
+/// are single-attempt, and each one that fails is logged as an error too.
 ///
 /// [hive] is the [HiveGateway] the Hive leg runs over. It defaults to the
 /// shipped [HiveGatewayImpl] and exists so tests can inject a fake.
@@ -39,8 +46,33 @@ class InitializeUseCase
       required this.cacheIndex,
       this.hive = const HiveGatewayImpl()});
 
+  // This is the use case that claims the slot the others check.
+  @override
+  bool get requiresHolder => false;
+
   @override
   Future<void> executeMutation(InitializeStorageEvent event) async {
+    try {
+      StorageHolder.claim(bloc);
+    } on StorageException catch (e, st) {
+      JuiceLoggerConfig.logger
+          .logError('storage: initialize refused. ${e.message}', e, st);
+      emitFailure(
+        newState: bloc.state.copyWith(
+          lastError: StorageError(
+            message: e.message,
+            type: e.type,
+            timestamp: DateTime.now(),
+          ),
+        ),
+        groupsToRebuild: {StorageBloc.groupInit},
+        error: e,
+        errorStackTrace: st,
+      );
+      event.fail(e, st);
+      return;
+    }
+
     try {
       var status = const StorageBackendStatus();
 
@@ -135,7 +167,12 @@ class InitializeUseCase
           newState: bloc.state.copyWith(backendStatus: status),
           groupsToRebuild: {StorageBloc.groupInit},
         );
-      } catch (e) {
+      } catch (e, st) {
+        JuiceLoggerConfig.logger.logError(
+            'storage: prefs init failed. SharedPreferences is DEAD this '
+            'session',
+            e,
+            st);
         status = status.copyWith(prefs: BackendState.error);
         emitUpdate(
           newState: bloc.state.copyWith(
@@ -179,7 +216,12 @@ class InitializeUseCase
               .copyWith(backendStatus: status, sqliteTables: sqliteTables),
           groupsToRebuild: {StorageBloc.groupInit},
         );
-      } catch (e) {
+      } catch (e, st) {
+        JuiceLoggerConfig.logger.logError(
+            'storage: sqlite init failed. The database '
+            '"${config.sqliteDatabaseName}" is DEAD this session',
+            e,
+            st);
         status = status.copyWith(sqlite: BackendState.error);
         emitUpdate(
           newState: bloc.state.copyWith(
@@ -210,6 +252,12 @@ class InitializeUseCase
           );
           status = status.copyWith(secure: BackendState.ready);
         } else {
+          // The probe swallows its own error, so there is no cause to
+          // attach: its write-and-delete test did not complete.
+          JuiceLoggerConfig.logger.log(
+              'storage: secure storage is not available on this platform. '
+              'Secure operations are DEAD this session',
+              level: Level.error);
           status = status.copyWith(secure: BackendState.error);
         }
 
@@ -220,7 +268,12 @@ class InitializeUseCase
           ),
           groupsToRebuild: {StorageBloc.groupInit},
         );
-      } catch (e) {
+      } catch (e, st) {
+        JuiceLoggerConfig.logger.logError(
+            'storage: secure storage init failed. Secure operations are '
+            'DEAD this session',
+            e,
+            st);
         status = status.copyWith(secure: BackendState.error);
         emitUpdate(
           newState: bloc.state.copyWith(

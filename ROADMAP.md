@@ -389,6 +389,124 @@ flows; require fixing only if an app hits them):
   between the executor await and the durable delete; add a post-await
   `isClosing` guard when hardening.
 
+## juice_storage — who holds the handles (laid down 2026-11-29)
+
+`juice_storage` 3.0.1 keeps every backend in a process-wide static slot:
+one SQLite gateway, one prefs adapter, one secure adapter, one map of Hive
+boxes. Each slot's `init` returns what is already there and ignores the
+new arguments, and `StorageBloc.close()` releases none of them. So a
+second `StorageBloc` in a process is wrong without a word (ISSUES #42,
+five cases probed against 3.0.1): it reads and writes the first bloc's
+database while its state says `ready`, its migration never runs, its prefs
+prefix is ignored, and its cache dies when the first bloc closes. One test
+in Amoli passed for months on a closed handle because of it.
+
+No app, example or package in the family builds a second `StorageBloc`
+today (nine example apps and Amoli build one each; sibling packages test
+against a mock, juice_sync has the one test on a real bloc). The stages
+below go from "the second bloc is refused" to "a second bloc is useful",
+each behind Kevin's ruling.
+
+**Stage 1 — one holder. Ruled (Kevin, 2026-11-29: "one holder that throws
+for now") and BUILT the same day, juice_storage 3.1.0. Not published.**
+
+- One bloc holds storage for the process, claimed by `initialize()`.
+- A second bloc's `initialize()` THROWS while the holder is live or still
+  closing, and the message names the holder and its database (the shape
+  of ISSUES #28). A bloc that was refused may initialize once the holder
+  has closed.
+- `close()` releases what the holder opened, whatever else fails: the
+  SQLite database is closed, the prefs and secure adapters are cleared,
+  the slot is freed. The next bloc opens with its own configuration and
+  its migration runs.
+- An operation on a bloc that is not the holder fails by name. Today it
+  reaches the holder's database.
+- Every leg of `initialize()` that fails is logged as an error. Today
+  only Hive's is; the other three set a status and say nothing.
+
+  Ruled inside this stage (Kevin, 2026-11-29, "yes to all three"):
+  1. `close()` also closes the Hive boxes storage opened. They used to
+     stay open for the life of the process.
+  2. The package's own tests fill the static slots by hand and drive a
+     bloc that was never initialized (52 factory calls in 8 files). They
+     keep doing so through a test-only door, `holdForTesting()`, which
+     stage 3 retires.
+  3. The release is 3.1.0 with a behaviour-change note, shipped with the
+     core release that carries ISSUES #27 and #28.
+
+  As built: the slot and its rules are `lib/src/storage_holder.dart`; the
+  check sits in the base class of every mutation and at the top of the
+  five reads; the refusal is a `StorageException` of type `notInitialized`
+  (no new enum value, which would have broken a consumer's exhaustive
+  switch). The five probed cases are tests
+  (`test/storage_holder_test.dart`, on a real SQLite file and real Hive
+  boxes), each change proved by a mutant that fails them.
+
+  Amoli's suite against it (2026-11-29, a scratch clone of its HEAD):
+  3399 passed, 23 failed, every one of them a refused `initialize()` in
+  five test files that open a bloc and never close the last one
+  (`ingest_trigger`, `review_burst`, `curiosity_large_text`, `almanac`,
+  `search`). The app builds one bloc and is not affected. Those files are
+  Amoli's to fix before it takes 3.1.0.
+
+**Stage 2 — `initialize()` tells the truth. Proposed, not ruled.**
+
+`initialize()` returns normally whatever failed; a caller has to read
+`backendStatus` to learn that SQLite never opened. It also opens all four
+backends for every app: an app that never touches SQLite still gets a
+`juice.db`. The proposal: the configuration says which backends the app
+uses; one that is not named is not opened, and an operation on it fails
+by name; one that is named and fails to open fails `initialize()`. To
+rule: the default for a configuration that names nothing (all four, as
+today, keeps 3.x compatible; "only what is named" is a 4.0.0), and
+whether Hive's one retry stays as it is. Independent of stage 3.
+
+**Stage 3 — each bloc holds its own handles. Proposed, not ruled. This is
+the stage that makes a second database possible.**
+
+The four static slots go away. The gateway and the adapters become the
+bloc's own, given through the constructor in tests the way `hiveGateway`
+already is, which retires the test-only door from stage 1. In `lib` that
+is 30 calls to the factories across seven use-case files; the adapters
+are not exported, so nothing public moves. The holder rule narrows from "any live bloc" to "a
+live bloc holding the SAME resource": two blocs may be live when they
+name different databases, boxes and prefixes.
+
+What the libraries underneath allow (read in their source, 2026-11-29):
+
+| Backend | One per | A second open of the same one |
+|---|---|---|
+| sqflite | file path | returns the same instance and discards the new version and callbacks; a close closes it for every holder |
+| Hive | box name | returns the box already open; a close closes it for every holder |
+| SharedPreferences | process | one store; only the key prefix separates two blocs |
+| secure storage | options | one keychain; there is no prefix today, so two blocs share every key |
+
+To settle in the design: Hive's directory (one `init` path per process as
+used today; a box can be opened at its own path); the cache index, whose
+box name is fixed (`_juice_cache_metadata`) and whose keys (`prefs:{key}`)
+carry no prefix, so two blocs' expiry entries would collide; `clearAll`,
+which must clear only the bloc's own resources; a prefix for secure
+storage or a plain statement that it is shared.
+
+**Stage 4 — blocs that share a resource work as one (Kevin's proposal,
+2026-11-29). Not planned until something needs it. After stage 3.**
+
+Two blocs naming the same resource with the same configuration attach to
+one handle. It takes: a count of attachments (opened by the first, closed
+by the last); one mutation queue per resource in place of one per bloc; a
+refusal that stays for the same file at a different version or with
+different callbacks; and a way for a write through one bloc to rebuild
+widgets on the other. A `Reaction` cannot carry that last part: it sees
+only the source's state, most writes do not change `StorageState`, and a
+reaction ends when its source closes with no word to the destination. The
+shared handle has to tell each attached bloc itself, which is the emit
+path of about fifteen use cases. Until an app wants two storage blocs on
+one database, taking the one bloc from `BlocScope` gives the same thing.
+
+**Beside this roadmap:** `BlocScope.get` handing back a bloc that was
+closed directly (seen in passing during the probe, to verify and file
+against core); the tests in Amoli that stage 1 turns up are Amoli's work.
+
 ## The 2.1 wave — bloc to bloc (built 2026-11-10, published 2026-11-12)
 
 A review of the framework in November 2026 found that Juice's guarantees

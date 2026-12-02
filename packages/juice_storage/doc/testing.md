@@ -265,7 +265,26 @@ StorageConfig(
 )
 ```
 
-### 2. Clean Up After Tests
+### 2. One Bloc at a Time
+
+One `StorageBloc` holds storage for the process. Open one for the file and
+close it when the file is done:
+
+```dart
+late StorageBloc storage;
+
+setUpAll(() async {
+  storage = StorageBloc(config: StorageConfig.test());
+  await storage.initialize();
+});
+tearDownAll(() => storage.close());
+```
+
+A new bloc per test also works, as long as each one is closed
+(`tearDown(() => storage.close())`). A bloc that is never closed keeps
+holding storage, and the next bloc's `initialize()` throws and names it.
+
+### 3. Clean Up After Tests
 
 Always clean up in `tearDown`:
 
@@ -280,14 +299,14 @@ tearDown(() async {
 });
 ```
 
-### 3. Test Edge Cases
+### 4. Test Edge Cases
 
 - Expired TTL behavior
 - Missing data (null returns)
 - Backend unavailability
 - Concurrent operations
 
-### 4. Use Real Storage Sparingly
+### 5. Use Real Storage Sparingly
 
 Mock for unit tests, use real storage only for integration tests:
 
@@ -305,7 +324,7 @@ test('end-to-end write and read', () {
 });
 ```
 
-### 5. Test Reactive Updates
+### 6. Test Reactive Updates
 
 Verify widgets rebuild on storage changes:
 

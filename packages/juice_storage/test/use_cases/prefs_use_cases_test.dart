@@ -63,7 +63,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final writeEvent = PrefsWriteEvent(key: 'name', value: 'John');
       bloc.send(writeEvent);
@@ -82,7 +82,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final writeEvent = PrefsWriteEvent(key: 'count', value: 42);
       bloc.send(writeEvent);
@@ -100,7 +100,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final writeEvent = PrefsWriteEvent(
         key: 'cached',
@@ -129,7 +129,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final writeEvent = PrefsWriteEvent(key: 'nullKey', value: null);
       bloc.send(writeEvent);
@@ -143,7 +143,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final writeEvent = PrefsWriteEvent(key: 'key', value: 'value');
       bloc.send(writeEvent);
@@ -164,7 +164,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final readEvent = PrefsReadEvent(key: 'greeting');
       bloc.send(readEvent);
@@ -182,7 +182,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final readEvent = PrefsReadEvent(key: 'missing');
       bloc.send(readEvent);
@@ -202,7 +202,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Set up expired TTL
       final storageKey = cacheIndex.canonicalKey('prefs', 'expired');
@@ -235,7 +235,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final deleteEvent = PrefsDeleteEvent(key: 'toDelete');
       bloc.send(deleteEvent);
@@ -253,7 +253,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(prefsKeyPrefix: 'test_'),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Write with TTL
       final writeEvent = PrefsWriteEvent(

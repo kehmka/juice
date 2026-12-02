@@ -1,10 +1,10 @@
 ---
 card_schema: "1.0"
 package: juice_storage
-version: 3.0.1
+version: 3.1.0
 requires:
   juice: ">=2.0.0"
-updated: 2026-11-11
+updated: 2026-11-29
 ---
 
 # juice_storage — AI card
@@ -44,7 +44,7 @@ updated: 2026-11-11
 
 ```yaml
 dependencies:
-  juice_storage: ^3.0.1
+  juice_storage: ^3.1.0
 ```
 
 Pulls `hive_ce`/`hive_ce_flutter`, `shared_preferences`, `sqflite`,
@@ -75,6 +75,13 @@ backends (Hive, prefs, SQLite, secure) initialize independently, and a failed
 one does NOT fail the call — it completes, `state.isInitialized` goes true, and
 the failure is only visible as `BackendState.error` in `state.backendStatus`
 with the cause in `state.lastError`. Check status before relying on a backend.
+
+**One bloc holds storage (3.1.0).** The backends are process-wide, so exactly
+one `StorageBloc` holds them. `initialize()` makes a bloc the holder and
+THROWS (`StorageException`, names the holder) while another bloc holds
+storage, open or still closing. `close()` releases what the holder opened;
+only then may another bloc be initialized. Register one bloc and take it from
+`BlocScope`; never build a second one to "get at" storage.
 
 ## Concurrency and ordering
 
@@ -122,7 +129,7 @@ Future<void> sqliteRaw(String sql, [List? args]);
 // Cache / lifecycle
 Future<int>  cleanupExpiredCache();                  // → entries removed
 Future<void> clearAll([ClearAllOptions options]);    // logout; per-backend flags
-Future<void> close();                                // cancels cleanup, closes cache index
+Future<void> close();                                // cancels cleanup; releases storage: closes the SQLite db + Hive boxes it opened
 ```
 
 ## Events
@@ -205,7 +212,12 @@ class StorageBadge extends StatelessJuiceWidget<StorageBloc> {
 SQLite. The Hive init leg runs over a `HiveGateway` seam (internal; not
 exported) injected as `StorageBloc(..., hiveGateway: fake)` — a test fake imports
 `package:juice_storage/src/adapters/hive_gateway.dart` directly. That is how the
-retry is pinned (`test/use_cases/initialize_use_case_test.dart`). Do **not** assert reads off `state` — `await` the helper's `Future`:
+retry is pinned (`test/use_cases/initialize_use_case_test.dart`). Do **not** assert reads off `state` — `await` the helper's `Future`.
+
+One real bloc per test FILE: open it in `setUpAll`, close it in `tearDownAll`.
+A new bloc per test must close the last one first, or its `initialize()`
+throws (the holder rule). A test that fills adapters by hand and never calls
+`initialize()` makes its bloc the holder with `storage.holdForTesting()`.
 
 ```dart
 final storage = StorageBloc(config: StorageConfig.test(), cacheIndex: index);
@@ -218,7 +230,15 @@ expect(await storage.hiveRead<int>('cache', 'k'), isNull);   // expired
 
 ## Failure modes
 
-- Operating before `await initialize()` → `StorageNotInitializedException`.
+- Operating before `await initialize()` → `StorageException`
+  (`notInitialized`): "Storage is not initialized: call initialize()".
+- `initialize()` while ANOTHER `StorageBloc` holds storage → throws
+  `StorageException` (`notInitialized`) naming the holder; also logged and in
+  `lastError`. Any other operation on a bloc that is not the holder fails the
+  same way ("does not hold storage: it is held by ..."), and on a closed bloc
+  ("is closed").
+- A release step failing in `close()` → logged; the rest still run, the bloc
+  still closes, and the first error is rethrown from `close()`.
 - A backend failing to initialize → `backendStatus.<backend> == BackendState.error`
   + `lastError` (`backendNotAvailable`); operations on it then fail loudly. It
   stays `error` until `initialize()` is sent again (there is no re-init guard).
@@ -226,7 +246,9 @@ expect(await storage.hiveRead<int>('cache', 'k'), isNull);   // expired
   mid-write can leave a stale box lock that fails exactly one cold boot. Log
   lines: `storage: hive init failed (attempt 1) — retrying once` (healed) /
   `storage: hive init failed after retry` (dead until re-init). Other backends
-  are single-attempt.
+  are single-attempt, each logged as an error when it fails (`storage: sqlite
+  init failed` / `prefs init failed` / `secure storage is not available on this
+  platform`, the last one on every `initialize()` in a unit test).
 - Reading an unopened box → `BoxNotOpenException`; missing key → `null` (read) /
   `KeyNotFoundException` where applicable.
 - Backend unavailable on platform → `BackendNotAvailableException` /
@@ -243,6 +265,10 @@ expect(await storage.hiveRead<int>('cache', 'k'), isNull);   // expired
 - ❌ Calling `StorageBloc.withConfig(...)` — it does not exist; use
   `StorageBloc(config: ...)` then `await initialize()`.
 - ❌ Skipping `await initialize()` — every operation throws until it completes.
+- ❌ A second `StorageBloc` while one is open — its `initialize()` throws. Take
+  the one bloc from `BlocScope`.
+- ❌ A new `StorageBloc` per test without closing the last one — `initialize()`
+  throws in `setUp`. One per file (`setUpAll` / `tearDownAll`), or close it.
 - ❌ Expecting read values in `state` — they return via the `Future` only.
 - ❌ Importing the internal adapters (`lib/src/adapters/*`) in APP code — not
   exported; fake at the bloc boundary. (A test fake of `HiveGateway` is the one
@@ -267,7 +293,10 @@ expect(await storage.hiveRead<int>('cache', 'k'), isNull);   // expired
   concurrency bugs.
 - TTL is honored by the `CacheIndex` (shared `clock`) for Hive + prefs; secure
   storage is exempt.
-- `close()` cancels the cleanup timer and closes the cache index.
+- Exactly one `StorageBloc` holds the process's storage: claimed by
+  `initialize()`, refused loudly to a second bloc, released by `close()`.
+- `close()` cancels the cleanup timer, closes the cache index, and releases
+  what the holder opened (SQLite database, Hive boxes, prefs + secure adapters).
 
 ## See also
 

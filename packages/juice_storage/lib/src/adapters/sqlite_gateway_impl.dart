@@ -131,11 +131,13 @@ class SqliteGatewayFactory {
   static SqliteGatewayImpl? get instance => _gateway;
 
   /// Close the gateway.
+  ///
+  /// The slot is cleared first: a close that throws must not leave a
+  /// gateway behind for the next `init` to hand back.
   static Future<void> close() async {
-    if (_gateway != null) {
-      await _gateway!.close();
-      _gateway = null;
-    }
+    final gateway = _gateway;
+    _gateway = null;
+    await gateway?.close();
   }
 
   /// Clear the gateway (for testing).

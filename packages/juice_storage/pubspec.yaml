@@ -1,6 +1,6 @@
 name: juice_storage
 description: Local storage, caching, and secure storage for the Juice framework. Supports Hive CE, SharedPreferences, SQLite, and flutter_secure_storage.
-version: 3.0.1
+version: 3.1.0
 
 homepage: https://kehmka.github.io/juice/
 repository: https://github.com/kehmka/juice/tree/main/packages/juice_storage
@@ -30,6 +30,8 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^4.0.0
   mocktail: ^1.0.4
+  # A failing preferences store, for the test of that leg's error log.
+  shared_preferences_platform_interface: ^2.4.0
   sqflite_common_ffi: ^2.3.0+1
 
 flutter:

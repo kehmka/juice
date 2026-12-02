@@ -5,6 +5,57 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1.0] - 2026-11-29
+
+One `StorageBloc` holds storage at a time. The backends are process-wide
+(one SQLite database, one preferences store, one secure store, one set of
+Hive boxes), and until now any number of blocs could reach them. A second
+bloc was wrong without a word: it read and wrote the first bloc's database
+while its own state said `ready`, its own database file was never created,
+its migration never ran, its prefs prefix was ignored, and its cache index
+died when the first bloc closed. A bloc that was closed left every handle
+open, so the next one inherited them.
+
+### Changed (behaviour: read before upgrading)
+
+- **`initialize()` throws while another `StorageBloc` holds storage**, open
+  or still closing: a `StorageException` (`notInitialized`) that names the
+  holder and its database. No backend is touched, `isInitialized` stays
+  false, and the same message is logged as an error and left in
+  `state.lastError`. It used to return normally. The bloc may be
+  initialized once the holder's `close()` has completed.
+- **`close()` releases what the holder opened**: the SQLite database is
+  closed, every Hive box storage opened is closed, and the preferences and
+  secure adapters are dropped. The next bloc then opens with its own
+  configuration, and its SQLite migration runs. Every release step runs
+  whatever an earlier one did; each failure is logged, and the first is
+  rethrown after the bloc has closed. A second `close()` awaits the same
+  release. Note: a box the app also opened directly through Hive under the
+  same name is the same box, and is closed with the rest.
+- **An operation on a bloc that does not hold storage fails by name**, with
+  a `StorageException` (`notInitialized`) that says which bloc holds it, or
+  that `initialize()` was never called, or that the bloc is closed. This
+  includes a bloc that was never initialized: its operations could reach
+  another bloc's database before.
+- **Every leg of `initialize()` that fails is logged as an error.** Only
+  Hive's was. That includes secure storage being unavailable on the
+  platform: one error-level line per `initialize()`, in a unit test too.
+  `initialize()` itself still returns normally when a leg fails; read
+  `state.backendStatus`.
+
+### Added
+
+- `StorageBloc.holdForTesting()` (`@visibleForTesting`): makes a bloc the
+  holder without opening a backend, for a test that puts its own adapters
+  in place.
+
+### Upgrading a test suite
+
+A test that builds a new `StorageBloc` in `setUp` and never closes the last
+one now fails in `setUp`, where it used to run against the first bloc's
+handles. Either close it (`tearDown(() => storage.close())`), or open one
+bloc for the file in `setUpAll` and close it in `tearDownAll`.
+
 ## [3.0.1] - 2026-11-10
 
 ### Changed

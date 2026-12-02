@@ -35,7 +35,7 @@ Local storage, caching, and secure storage for the [Juice](https://pub.dev/packa
 ```yaml
 dependencies:
   juice: ^2.0.0
-  juice_storage: ^3.0.1
+  juice_storage: ^3.1.0
 ```
 
 ### Platform setup — secure storage
@@ -83,6 +83,22 @@ final storage = BlocScope.get<StorageBloc>();
 await storage.initialize();
 ```
 
+### One bloc holds storage
+
+The backends are process-wide: one SQLite database, one preferences store,
+one secure store, one set of Hive boxes. Exactly one `StorageBloc` holds
+them at a time, so register it once and take it from `BlocScope` wherever
+storage is needed.
+
+- `initialize()` makes a bloc the holder. While another `StorageBloc` holds
+  storage, open or still closing, it throws a `StorageException` that names
+  the holder, and touches no backend.
+- `close()` releases what the holder opened: the SQLite database and the
+  Hive boxes storage opened are closed, and the next bloc opens with its own
+  configuration (its migration runs).
+- An operation on a bloc that is not the holder fails by name. That includes
+  a bloc that was never initialized.
+
 ### Initialization and backend failures
 
 Backends initialize independently and in order (Hive, SharedPreferences,
@@ -104,7 +120,10 @@ process killed mid-write can leave a stale box lock that fails exactly one
 cold boot. Both outcomes are logged through `JuiceLoggerConfig`:
 `storage: hive init failed (attempt 1) — retrying once` (healed) or
 `storage: hive init failed after retry` (the backend stays in `error` until
-you call `initialize()` again). The other backends are single-attempt.
+you call `initialize()` again). The other backends are single-attempt, and
+each one that fails is logged as an error too (`storage: sqlite init failed`,
+`storage: prefs init failed`, `storage: secure storage is not available on
+this platform`).
 
 ### Hive Storage
 

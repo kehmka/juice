@@ -4,15 +4,18 @@ import '../adapters/adapters.dart';
 import '../storage_bloc.dart';
 import '../storage_events.dart';
 import '../storage_exceptions.dart';
+import '../storage_holder.dart';
 import '../storage_state.dart';
 import 'serialized_storage_mutation_use_case.dart';
 
 /// Use case for reading from secure storage.
 ///
 /// Note: Secure storage does NOT support TTL. Secrets require explicit deletion.
-class SecureReadUseCase extends BlocUseCase<StorageBloc, SecureReadEvent> {
+class SecureReadUseCase extends BlocUseCase<StorageBloc, SecureReadEvent>
+    with HeldStorage<SecureReadEvent> {
   @override
   Future<void> execute(SecureReadEvent event) async {
+    if (!holdsStorage(event)) return;
     try {
       final adapter = SecureAdapterFactory.instance;
       if (adapter == null) {

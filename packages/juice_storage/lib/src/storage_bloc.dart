@@ -3,6 +3,7 @@ import 'package:juice/juice.dart';
 import 'cache/cache_index.dart';
 import 'storage_config.dart';
 import 'storage_events.dart';
+import 'storage_holder.dart';
 import 'storage_state.dart';
 import 'use_cases/use_cases.dart';
 import 'adapters/hive_gateway.dart';
@@ -18,6 +19,16 @@ import 'adapters/hive_gateway_impl.dart';
 ///
 /// All operations flow through events and use cases. Helper methods are thin
 /// wrappers around `sendAndWaitResult()` for convenience.
+///
+/// ## One bloc holds storage
+///
+/// The backends are process-wide: one SQLite database, one preferences
+/// store, one secure store, one set of Hive boxes. Exactly one `StorageBloc`
+/// holds them at a time. [initialize] makes a bloc the holder and THROWS
+/// while another bloc holds storage; [close] releases what the holder
+/// opened, so the next bloc opens with its own configuration. Every
+/// operation on a bloc that is not the holder fails by name. Take the one
+/// bloc from `BlocScope` wherever storage is needed.
 ///
 /// ## Example
 ///
@@ -259,8 +270,15 @@ class StorageBloc extends JuiceBloc<StorageState> {
 
   /// Initialize all storage backends.
   ///
-  /// This must be called before using any storage operations.
+  /// This must be called before using any storage operations: an operation
+  /// on a bloc that has not been initialized fails.
   /// Optionally starts background cleanup if enabled in config.
+  ///
+  /// Initializing makes this bloc the holder of the process's storage.
+  /// While ANOTHER `StorageBloc` holds it, open or still closing, this
+  /// throws a [StorageException] that names the holder, and no backend is
+  /// touched. After the holder's [close] completes, this may be called
+  /// again.
   ///
   /// Backends initialize independently, and a failure in one does NOT fail
   /// this call: it completes, [StorageState.isInitialized] becomes true, and
@@ -488,13 +506,38 @@ class StorageBloc extends JuiceBloc<StorageState> {
     await sendForResult<void>(ClearAllEvent(options: options));
   }
 
+  /// Makes this bloc the holder of the process's storage WITHOUT opening a
+  /// backend, for a test that puts its own adapters in place.
+  ///
+  /// Throws as [initialize] does while another bloc holds storage. [close]
+  /// then releases the backends as it does for any holder.
+  @visibleForTesting
+  void holdForTesting() => StorageHolder.claim(this);
+
+  /// Closes the bloc and releases the process's storage if this bloc holds
+  /// it: the SQLite database and every Hive box storage opened are closed,
+  /// the preferences and secure adapters are dropped, and another
+  /// `StorageBloc` may then be initialized.
+  ///
+  /// Mutations already queued finish first. Every release step runs
+  /// whatever an earlier one did; each failure is logged and the first is
+  /// rethrown once the bloc has closed.
   @override
-  Future<void> close() async {
-    // Stopped here, not left to super.close(): the cache index closes
-    // before that, and no cleanup may start against a closed index.
-    unbind(_cleanupKey);
-    await _storageMutationTail;
-    await _cacheIndex.close();
-    await super.close();
+  Future<void> close() {
+    // Memoized like the core's close: a second caller awaits the same
+    // release instead of starting another.
+    return _storageClose ??= () async {
+      // Stopped here, not left to super.close(): the cache index closes
+      // before that, and no cleanup may start against a closed index.
+      unbind(_cleanupKey);
+      await _storageMutationTail;
+      try {
+        await StorageHolder.release(this);
+      } finally {
+        await super.close();
+      }
+    }();
   }
+
+  Future<void>? _storageClose;
 }

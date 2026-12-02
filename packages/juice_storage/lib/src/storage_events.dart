@@ -9,6 +9,9 @@ import 'core/result_event.dart';
 /// Returns void on completion — including when a backend failed to
 /// initialize. Readiness lives in `StorageState.backendStatus`, not in
 /// this event completing; see `InitializeUseCase`.
+///
+/// FAILS, touching no backend, while another `StorageBloc` holds storage:
+/// one bloc holds it for the process (see `StorageBloc`).
 class InitializeStorageEvent extends StorageResultEvent<void> {
   InitializeStorageEvent({
     super.requestId,

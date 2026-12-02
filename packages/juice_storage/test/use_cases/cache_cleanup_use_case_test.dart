@@ -55,7 +55,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final event = CacheCleanupEvent(runNow: false);
       bloc.send(event);
@@ -70,7 +70,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final event = CacheCleanupEvent(runNow: true);
       bloc.send(event);
@@ -85,7 +85,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open a box and write a value
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -128,7 +128,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final cleanupEvent = CacheCleanupEvent(runNow: true);
       bloc.send(cleanupEvent);
@@ -143,7 +143,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Set up expired entries with an invalid storage key pattern
       final pastTime = DateTime.now().subtract(const Duration(hours: 2));

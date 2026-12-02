@@ -5,6 +5,7 @@ import '../cache/cache_index.dart';
 import '../storage_bloc.dart';
 import '../storage_events.dart';
 import '../storage_exceptions.dart';
+import '../storage_holder.dart';
 import '../storage_state.dart';
 import 'serialized_storage_mutation_use_case.dart';
 
@@ -12,13 +13,15 @@ import 'serialized_storage_mutation_use_case.dart';
 ///
 /// Implements lazy eviction: if the key is expired, delete it and return null.
 /// Emits rebuild groups on expiration to notify observers.
-class PrefsReadUseCase extends BlocUseCase<StorageBloc, PrefsReadEvent> {
+class PrefsReadUseCase extends BlocUseCase<StorageBloc, PrefsReadEvent>
+    with HeldStorage<PrefsReadEvent> {
   final CacheIndex cacheIndex;
 
   PrefsReadUseCase({required this.cacheIndex});
 
   @override
   Future<void> execute(PrefsReadEvent event) async {
+    if (!holdsStorage(event)) return;
     try {
       final adapter = PrefsAdapterFactory.instance;
       if (adapter == null) {

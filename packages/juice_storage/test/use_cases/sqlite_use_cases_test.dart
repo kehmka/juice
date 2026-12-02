@@ -112,7 +112,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final queryEvent =
           SqliteQueryEvent(sql: 'SELECT * FROM users ORDER BY name');
@@ -137,7 +137,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final queryEvent = SqliteQueryEvent(
         sql: 'SELECT * FROM users WHERE name = ?',
@@ -159,7 +159,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final queryEvent = SqliteQueryEvent(sql: 'SELECT * FROM users');
       bloc.send(queryEvent);
@@ -174,7 +174,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final queryEvent = SqliteQueryEvent(sql: 'SELECT * FROM users');
       bloc.send(queryEvent);
@@ -190,7 +190,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final queryEvent =
           SqliteQueryEvent(sql: 'SELECT * FROM nonexistent_table');
@@ -213,7 +213,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final insertEvent = SqliteInsertEvent(
         table: 'users',
@@ -240,7 +240,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Verify via multiple inserts that the table accepts data
       final insertEvent1 = SqliteInsertEvent(
@@ -269,7 +269,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final insertEvent = SqliteInsertEvent(
         table: 'users',
@@ -288,7 +288,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final insertEvent = SqliteInsertEvent(
         table: 'nonexistent',
@@ -307,7 +307,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // name is NOT NULL, so this should fail
       final insertEvent = SqliteInsertEvent(
@@ -332,7 +332,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final updateEvent = SqliteUpdateEvent(
         table: 'users',
@@ -359,7 +359,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final updateEvent = SqliteUpdateEvent(
         table: 'users',
@@ -386,7 +386,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final updateEvent = SqliteUpdateEvent(
         table: 'users',
@@ -404,7 +404,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final updateEvent = SqliteUpdateEvent(
         table: 'users',
@@ -429,7 +429,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final deleteEvent = SqliteDeleteEvent(
         table: 'users',
@@ -455,7 +455,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final deleteEvent = SqliteDeleteEvent(
         table: 'users',
@@ -481,7 +481,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final deleteEvent = SqliteDeleteEvent(table: 'users');
       bloc.send(deleteEvent);
@@ -500,7 +500,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final deleteEvent = SqliteDeleteEvent(table: 'users');
       bloc.send(deleteEvent);
@@ -518,7 +518,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(
         sql:
@@ -542,7 +542,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(
         sql:
@@ -566,7 +566,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(
         sql: 'INSERT INTO users (name, email) VALUES (?, ?)',
@@ -591,7 +591,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(sql: 'DROP TABLE IF EXISTS posts');
       bloc.send(rawEvent);
@@ -609,7 +609,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(sql: 'CREATE TABLE test (id INTEGER)');
       bloc.send(rawEvent);
@@ -625,7 +625,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final rawEvent = SqliteRawEvent(sql: 'INVALID SQL STATEMENT');
       bloc.send(rawEvent);
@@ -650,7 +650,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Create
       final insertEvent = SqliteInsertEvent(
@@ -719,7 +719,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Insert into users
       final userInsert = SqliteInsertEvent(

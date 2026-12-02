@@ -150,7 +150,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         final event = HiveOpenBoxEvent(box: 'testBox');
         bloc.send(event);
@@ -168,7 +168,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         // Open box
         final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -201,7 +201,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         // Open box
         final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -260,7 +260,7 @@ void main() {
         final bloc = StorageBloc(
           config: StorageConfig.test(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         final first = bloc.hiveRead<String>('parallel', 'first');
         await firstStarted.future;
@@ -289,7 +289,7 @@ void main() {
         final bloc = StorageBloc(
           config: StorageConfig.test(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.hiveOpenBox('cache');
         final write = bloc.hiveWrite(
@@ -328,7 +328,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.hiveOpenBox('cache');
         await bloc.hiveWrite('cache', 'data', {'name': 'Test'});
@@ -347,7 +347,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.hiveOpenBox('cache');
         await bloc.hiveWrite('cache', 'toDelete', 'value');
@@ -366,7 +366,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.hiveOpenBox('cache');
         expect(bloc.state.hiveBoxes.containsKey('cache'), isTrue);
@@ -389,7 +389,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(prefsKeyPrefix: 'test_'),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.prefsWrite('theme', 'dark');
         final result = await bloc.prefsRead<String>('theme');
@@ -409,7 +409,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(prefsKeyPrefix: 'test_'),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.prefsWrite('toDelete', 'value');
         await bloc.prefsDelete('toDelete');
@@ -429,7 +429,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         final cleaned = await bloc.cleanupExpiredCache();
         expect(cleaned, isA<int>());
@@ -446,7 +446,7 @@ void main() {
         final bloc = StorageBloc(
           config: const StorageConfig(),
           cacheIndex: cacheIndex,
-        );
+        )..holdForTesting();
 
         await bloc.hiveOpenBox('cache');
         await bloc.hiveWrite('cache', 'key1', 'value1');

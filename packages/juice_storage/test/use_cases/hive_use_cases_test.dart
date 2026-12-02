@@ -62,7 +62,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final event = HiveOpenBoxEvent(box: 'testBox');
       bloc.send(event);
@@ -78,7 +78,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final event = HiveOpenBoxEvent(box: 'testBox', lazy: true);
       bloc.send(event);
@@ -95,7 +95,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // First open the box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -120,7 +120,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -147,7 +147,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -182,7 +182,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -212,7 +212,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -233,7 +233,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -280,7 +280,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Set clock to a known time
       var testTime = DateTime(2025, 6, 1, 12, 0);
@@ -320,7 +320,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       final readEvent = HiveReadEvent(box: 'unopenedBox', key: 'key');
       bloc.send(readEvent);
@@ -336,7 +336,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');
@@ -368,7 +368,7 @@ void main() {
       final bloc = StorageBloc(
         config: const StorageConfig(),
         cacheIndex: cacheIndex,
-      );
+      )..holdForTesting();
 
       // Open box
       final openEvent = HiveOpenBoxEvent(box: 'testBox');

@@ -1,6 +1,6 @@
 # Changelog
 
-## [2.2.0] - unreleased
+## [2.2.0] - 2026-12-02
 
 Two `BlocScope` paths that went wrong without a word. One of them changes
 what a second `register` does: read Changed before upgrading an app that

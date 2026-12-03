@@ -419,7 +419,7 @@ does. Until that is understood the rule is the measured one: time
 `benchmarks/lib/breakdown_main.dart` before adding a stored field to the
 entry. Not re-measured on the pinned toolchain or on the phone.
 
-### 27. ~~`BlocScope.endAll()` leaves every registration in place when a close throws~~ FIXED on main 2026-11-25, in juice 2.2.0 (not yet published)
+### 27. ~~`BlocScope.endAll()` leaves every registration in place when a close throws~~ FIXED in juice 2.2.0 (published 2026-12-02)
 
 **File:** `packages/juice/lib/src/bloc/src/bloc_scope.dart`
 
@@ -430,7 +430,7 @@ its end, each failure is recorded, the first error reaches the caller,
 and the registry is cleared either way
 (`test/bloc/lifecycle_hardening_test.dart`).
 
-### 28. ~~`BlocScope.register` discards a second registration silently~~ FIXED on main 2026-11-25, in juice 2.2.0 (not yet published)
+### 28. ~~`BlocScope.register` discards a second registration silently~~ FIXED in juice 2.2.0 (published 2026-12-02)
 
 **File:** `packages/juice/lib/src/bloc/src/bloc_scope.dart`
 
@@ -625,7 +625,7 @@ waits one preview bound per pick.
 
 ## Found after the 2.1 wave
 
-### 42. ~~A second `StorageBloc` in a process is silently wrong (juice_storage 3.0.1)~~ FIXED on main 2026-11-29 in 3.1.0 (not yet in a release)
+### 42. ~~A second `StorageBloc` in a process is silently wrong (juice_storage 3.0.1)~~ FIXED in juice_storage 3.1.0 (published 2026-12-02)
 
 **Files:** `packages/juice_storage/lib/src/adapters/` (the four factories),
 `lib/src/use_cases/initialize_use_case.dart`, `lib/src/storage_bloc.dart`
@@ -668,7 +668,7 @@ builds a bloc per test without closing the last one fails in `setUp`.
 | Family debt | 2 | Resolved (#22, #23) |
 | November 2026 review and the 2.1 wave | 12 | 6 Fixed (#24-29; #26's cause open), 6 Open (#30-35) |
 | The review before publishing | 6 | 5 Fixed (#36-40; #36's follow-up deferred to P4 stage two), 1 Partly fixed (#41: two of three; the third deferred under R7) |
-| After the 2.1 wave | 1 | Fixed (#42, stage 1; not yet in a release) |
+| After the 2.1 wave | 1 | Fixed (#42, stage 1; juice_storage 3.1.0) |
 | **Total** | **42** | **32 Fixed or resolved, 10 Open** |
 
 ---
@@ -685,4 +685,4 @@ builds a bloc per test without closing the last one fails in `setUp`.
 8. ~~**Card mechanism:** #23 — card-version-equals-pubspec check as a melos script + publish-gate step (cards themselves refreshed 2026-09-15)~~ DONE 2026-09-16
 9. ~~**The 2.1 wave:** #24-26 — six published defects, three core paths, the telemetry entry's cost~~ DONE: built 2026-11-10, published 2026-11-12
 10. ~~**Before or with the 2.1 publish:** #29 — decide what `AuthBlocAuthGuard` does while the session is unknown, now that the initial path is guarded~~ DONE 2026-11-10: the guards wait for the answer
-11. **Next:** ~~#27, #28~~ (done 2026-11-25, juice 2.2.0) and ~~#42 stage 1~~ (done 2026-11-29, juice_storage 3.1.0), neither yet published; then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)
+11. **Next:** ~~#27, #28~~ (done 2026-11-25, juice 2.2.0) and ~~#42 stage 1~~ (done 2026-11-29, juice_storage 3.1.0), both published 2026-12-02; then #31 and #32 (repository hygiene), then #30 (the family's tests onto the harness)

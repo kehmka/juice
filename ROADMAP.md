@@ -408,7 +408,7 @@ below go from "the second bloc is refused" to "a second bloc is useful",
 each behind Kevin's ruling.
 
 **Stage 1 — one holder. Ruled (Kevin, 2026-11-29: "one holder that throws
-for now") and BUILT the same day, juice_storage 3.1.0. Not published.**
+for now") and BUILT the same day, juice_storage 3.1.0, published 2026-12-02.**
 
 - One bloc holds storage for the process, claimed by `initialize()`.
 - A second bloc's `initialize()` THROWS while the holder is live or still
@@ -433,7 +433,7 @@ for now") and BUILT the same day, juice_storage 3.1.0. Not published.**
      stage 3 retires.
   3. The release is 3.1.0 with a behaviour-change note, shipped with the
      core release that carries ISSUES #27 and #28. That release is juice
-     2.2.0 (versioned 2026-12-02, not published).
+     2.2.0 (published 2026-12-02).
 
   As built: the slot and its rules are `lib/src/storage_holder.dart`; the
   check sits in the base class of every mutation and at the top of the
